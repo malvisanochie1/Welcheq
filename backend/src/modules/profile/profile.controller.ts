@@ -6,7 +6,7 @@ import { profileService } from './profile.service';
 
 export const profileController = {
   getOwn: (async (req, res) => {
-    const profile = await profileService.getOwnProfile(requireIdentity(req.identity));
+    const profile = await profileService.findOwnProfile(requireIdentity(req.identity));
     res.json({ data: profile });
   }) satisfies RequestHandler,
 

@@ -24,6 +24,11 @@ async function requireOwnAccount(identity: AuthIdentity) {
 }
 
 export const profileService = {
+  /** A signed-in user without a profile is mid sign-up, so this is an answer, not an error. */
+  findOwnProfile(identity: AuthIdentity) {
+    return findActiveProfile(identity.userId);
+  },
+
   async getOwnProfile(identity: AuthIdentity) {
     const profile = await findActiveProfile(identity.userId);
 

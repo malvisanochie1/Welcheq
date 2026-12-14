@@ -29,7 +29,8 @@ describe('profile', () => {
   it('asks a new account to finish its profile', async () => {
     const { header } = await authHeader();
     const response = await request(app).get('/v1/me').set(header);
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toBeNull();
   });
 
   it('creates the profile with the identity from the token', async () => {
@@ -76,7 +77,8 @@ describe('profile', () => {
     await request(app).post('/v1/me').set(owner.header).send(validProfile);
 
     const response = await request(app).get('/v1/me').set(stranger.header);
-    expect(response.status).toBe(404);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toBeNull();
   });
 
   it('refuses an expired token', async () => {

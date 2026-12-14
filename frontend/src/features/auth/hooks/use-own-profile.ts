@@ -20,6 +20,8 @@ export function useCompleteProfile() {
 
   return useMutation({
     mutationFn: profileApi.complete,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: OWN_PROFILE_QUERY_KEY }),
+    onSuccess: (profile) => {
+      queryClient.setQueryData([...OWN_PROFILE_QUERY_KEY, profile.id], profile);
+    },
   });
 }

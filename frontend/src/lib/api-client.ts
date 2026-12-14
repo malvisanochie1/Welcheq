@@ -2,7 +2,7 @@ import { publicEnv } from '@/config/env';
 import { supabase } from './supabase';
 
 /** Long enough to cover the free API host waking from sleep. */
-const REQUEST_TIMEOUT_MS = 30_000;
+const REQUEST_TIMEOUT_MS = 60_000;
 const NO_CONTENT = 204;
 
 const NETWORK_ERROR_MESSAGE = 'We could not reach Welcheq. Check your connection and try again.';

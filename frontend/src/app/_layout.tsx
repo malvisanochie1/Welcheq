@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorState } from '@/components/layout/ErrorState';
+import { StartupScreen } from '@/components/layout/StartupScreen';
 import { ThemeProvider } from '@/features/accessibility/components/ThemeProvider';
 import { useAccessStage } from '@/features/auth/hooks/use-access-stage';
 import { useOwnProfile } from '@/features/auth/hooks/use-own-profile';
@@ -22,8 +23,12 @@ import { useInactivityLock } from '@/features/security/hooks/use-inactivity-lock
 import { useAppLockStore } from '@/features/security/stores/app-lock.store';
 import { useSessionStore } from '@/features/auth/stores/session.store';
 import { queryClient } from '@/lib/query-client';
+import { warmApi } from '@/lib/warm-api';
 
 SplashScreen.preventAutoHideAsync();
+
+/** Past this, the splash gives way to a screen that explains the wait. */
+const SPLASH_MAX_MS = 1_500;
 
 const FONTS = { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold };
 
@@ -32,6 +37,7 @@ export default function RootLayout() {
   const initializeSession = useSessionStore((state) => state.initialize);
 
   useEffect(() => initializeSession(), [initializeSession]);
+  useEffect(() => warmApi(), []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -63,11 +69,14 @@ function RootNavigator() {
   useEffect(() => {
     if (!isResolving) {
       SplashScreen.hideAsync();
+      return;
     }
+    const timer = setTimeout(() => SplashScreen.hideAsync(), SPLASH_MAX_MS);
+    return () => clearTimeout(timer);
   }, [isResolving]);
 
   if (isResolving) {
-    return null;
+    return <StartupScreen />;
   }
 
   if (stage === 'failed' && !isHomeDisplay) {

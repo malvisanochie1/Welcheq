@@ -18,8 +18,9 @@ export const profileApi = {
   /** Null means signed in but not set up yet, which is a normal step, not a failure. */
   fetchOwn: async (): Promise<Profile | null> => {
     try {
-      return await apiRequest<Profile>('/v1/me');
+      return (await apiRequest<Profile | null>('/v1/me')) ?? null;
     } catch (error) {
+      // A missing profile may also be reported as 404.
       if (error instanceof ApiError && error.status === NOT_FOUND) return null;
       throw error;
     }
